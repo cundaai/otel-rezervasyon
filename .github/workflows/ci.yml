@@ -1,0 +1,85 @@
+# Otel Rezervasyon: derleme, önizleme ve test ortamına deploy.
+# Pull request: testler, sonra dal önizleme ortamına kurulur ve GitHub'a dalın deploy'u olarak bildirilir
+# (TestingOps bu deploy'u dalın önizleme ortamı olarak alır). main: test ortamına deploy; ortamın
+# TestingOps deploy kapısı etkilenen testler geçmeden deploy'u bekletir.
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Birim ve API testleri
+        run: npm test
+      - name: Paket
+        run: mkdir -p out && cp -r package.json src public out/
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: out/ }
+
+  preview:
+    name: Önizleme ortamı
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: preview
+    permissions:
+      id-token: write
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: otel-gh-preview
+          package: app
+      - name: Dalın deploy'unu GitHub'a bildir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          id=$(gh api repos/${{ github.repository }}/deployments -X POST \
+            -f ref="$BRANCH" -f sha="$SHA" -f environment=preview -F auto_merge=false \
+            -F transient_environment=true -F 'required_contexts[]' -q .id)
+          gh api repos/${{ github.repository }}/deployments/$id/statuses -X POST \
+            -f state=success -f environment_url=https://otel-gh-preview.azurewebsites.net > /dev/null
+
+  test:
+    name: Test ortamı
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+      url: https://otel-gh-test.azurewebsites.net
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: otel-gh-test
+          package: app

@@ -1,0 +1,13 @@
+{
+  "name": "demo-otel-rezervasyon",
+  "version": "0.1.0",
+  "description": "Demo Şirketi otel rezervasyon sistemi — TestingOps demo uygulaması",
+  "private": true,
+  "main": "src/server.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/rules.test.js test/api-search.test.js test/api-booking.test.js test/api-auth.test.js"
+  },
+  "license": "UNLICENSED"
+}

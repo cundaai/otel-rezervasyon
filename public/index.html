@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Otel Rezervasyon</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" data-testid="brand">🏨 Demo Otel</a>
+  <nav>
+    <a href="#/rezervasyonlarim" data-testid="nav-reservations">Rezervasyonlarım</a>
+    <a href="#/giris" data-testid="nav-login" id="nav-auth">Giriş yap</a>
+  </nav>
+</header>
+
+<main id="app" data-testid="app"><!-- görünümler buraya yüklenir --></main>
+
+<footer class="foot">
+  <span>Demo Şirketi A.Ş. — TestingOps demo uygulaması</span>
+  <span id="build-info"></span>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" data-testid="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
