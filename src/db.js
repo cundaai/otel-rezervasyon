@@ -204,6 +204,11 @@ const ROOM_TEMPLATES = [
   { name: 'Suit', mult: 2.1, adults: 4, children: 2, board: 'her-sey-dahil', rate_type: 'iade-edilemez', pay_at_hotel: 0 },
 ];
 
+// Gecelik kontenjan. Suit 2'de kalır (kontenjan kuralının örneği); öteki odalar, aynı tarihleri koşan
+// paralel testlerin 15 dakikalık hold'ları birbirini "müsait oda kalmadı"ya düşürmesin diye 20.
+const SUIT_QUOTA = 2;
+const ROOM_QUOTA = 20;
+
 function iso(d) { return d.toISOString().slice(0, 10); }
 function addDays(dateStr, n) {
   const d = new Date(dateStr + 'T00:00:00Z');
@@ -246,7 +251,7 @@ function seed(db, { today = iso(new Date()), days = 365 } = {}) {
         // Demo kuralları: 20. günde stop-sale, 25. günde min stay 2
         const stopSale = i === 20 ? 1 : 0;
         const minStay = i === 25 ? 2 : 1;
-        insInv.run(roomId, date, t.name === 'Suit' ? 2 : 5, price, minStay, stopSale);
+        insInv.run(roomId, date, t.name === 'Suit' ? SUIT_QUOTA : ROOM_QUOTA, price, minStay, stopSale);
       }
     }
   }
@@ -264,6 +269,8 @@ function open(file = process.env.DB_PATH || path.join(process.cwd(), 'data', 'ho
   const db = new DatabaseSync(file);
   db.exec(SCHEMA);
   seed(db);
+  // Eski kontenjanla (5) kurulmuş veritabanını yükselt; tekrar çalışınca bir şey değiştirmez.
+  db.prepare('UPDATE inventory SET quota = ? WHERE quota = 5').run(ROOM_QUOTA);
   return db;
 }
 

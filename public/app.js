@@ -259,6 +259,7 @@ async function viewHotel(app, id, query) {
             <div class="small muted">${nights} gece · gecelik ort. ${money(room.nightlyAverage)}</div>
             <button ${room.available ? '' : 'disabled'} data-room="${room.id}" data-testid="btn-select-room-${room.id}"
               style="margin-top:8px">Seç ve devam et</button>
+            <div class="small field-error" role="alert" data-testid="room-hold-error-${room.id}" hidden></div>
           </div>
         </div>`).join('')}
     </div>`;
@@ -266,7 +267,15 @@ async function viewHotel(app, id, query) {
   $$('[data-room]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
     const hold = await api('POST', '/api/holds', { roomTypeId: Number(b.dataset.room), checkin: ci, checkout: co });
-    if (!hold.body.ok) { toast(hold.body.message || 'Oda müsait değil.'); b.disabled = false; return; }
+    const errBox = $(`[data-testid=room-hold-error-${b.dataset.room}]`);
+    if (!hold.body.ok) {
+      const msg = hold.body.message || 'Oda müsait değil.';
+      toast(msg);
+      // Toast kaybolur; hata kartın altında kalsın ki kullanıcı (ve test) neden ilerlenmediğini görsün.
+      if (errBox) { errBox.textContent = msg; errBox.hidden = false; }
+      b.disabled = false; return;
+    }
+    if (errBox) errBox.hidden = true;
     S.hold = { ...hold.body, roomId: Number(b.dataset.room), hotelId: Number(id), checkin: ci, checkout: co };
     location.hash = '#/rezervasyon';
   }));
@@ -359,7 +368,7 @@ async function viewCheckout(app) {
           <div id="guest-errors"></div>
         </form>
 
-        <div class="card">
+        <div class="card extras">
           <h2>Ek hizmetler</h2>
           ${extras.map(e => `<label><input type="checkbox" class="extra" value="${e.code}" data-testid="extra-${e.code}"
             ${e.stock <= 0 ? 'disabled' : ''}> ${esc(e.name)} — ${money(e.price)}
