@@ -295,6 +295,7 @@ async function refreshQuote() {
     <dl>
       <dt>Oda tutarı (${q.body.nights} gece)</dt><dd data-testid="sum-room">${money(p.roomTotal)}</dd>
       ${q.body.extras.map(e => `<dt>${esc(e.name)}</dt><dd data-testid="sum-extra-${e.code}">${money(e.price)}</dd>`).join('')}
+      ${p.longStayDiscount ? `<dt>Uzun konaklama indirimi (%15)</dt><dd data-testid="sum-long-stay-discount">-${money(p.longStayDiscount)}</dd>` : ''}
       ${p.discount ? `<dt>İndirim</dt><dd data-testid="sum-discount">-${money(p.discount)}</dd>` : ''}
       <dt class="small">İçindeki vergi</dt><dd class="small" data-testid="sum-tax">${money(p.tax)}</dd>
       <dt class="total">Toplam</dt><dd class="total" data-testid="sum-total">${money(p.total)}</dd>

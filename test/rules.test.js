@@ -112,3 +112,18 @@ test('kart numarası maskelenir ve Luhn doğrulaması yapılır', () => {
   assert.equal(R.luhn('4111111111111111'), true);
   assert.equal(R.luhn('4111111111111112'), false);
 });
+
+test('uzun konaklama: 7 gecede oda tutarına %15 indirim, 6 gecede yok', () => {
+  assert.equal(R.longStayDiscount(7, 7000), 1050);
+  assert.equal(R.longStayDiscount(6, 6000), 0);
+  const p = R.priceSummary({ roomTotal: 7000, extrasTotal: 300, longStayDiscount: 1050 });
+  assert.equal(p.longStayDiscount, 1050);
+  assert.equal(p.total, 7000 - 1050 + 300);   // ekstralar indirime girmez
+});
+
+test('uzun konaklama: kupon indirimden sonra kalan oda tutarına uygulanır', () => {
+  const c = { code: 'DEMO10', type: 'yuzde', value: 10, valid_from: '2026-01-01', valid_to: '2030-01-01', usage_limit: 0, used: 0 };
+  const long = R.longStayDiscount(7, 7000);
+  const r = R.applyCoupon(c, 7000 - long, today());
+  assert.equal(r.discount, 595);              // (7000 - 1050) * %10
+});
