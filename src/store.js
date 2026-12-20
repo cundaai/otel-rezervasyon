@@ -253,13 +253,14 @@ function quote(db, { holdId, extras = [], couponCode = null }, today, now = Date
   const usable = chosen.filter(e => e.stock > 0);
   const extrasTotal = usable.reduce((s, e) => s + e.price, 0);
 
+  const longStay = R.longStayDiscount(nights.length, roomTotal);
   let discount = 0, coupon = null;
   if (couponCode) {
     const row = db.prepare('SELECT * FROM coupons WHERE code = ?').get(String(couponCode).toUpperCase());
-    coupon = R.applyCoupon(row, roomTotal, today);
+    coupon = R.applyCoupon(row, R.round2(roomTotal - longStay), today);
     discount = coupon.discount;
   }
-  const price = R.priceSummary({ roomTotal, extrasTotal, discount });
+  const price = R.priceSummary({ roomTotal, extrasTotal, discount, longStayDiscount: longStay });
   return {
     ok: true, price, extras: usable, rejectedExtras: unavailable.map(e => e.code),
     coupon, nights: nights.length, expiresAt: hold.expires_at,

@@ -11,6 +11,8 @@ const HOLD_MINUTES = 15;        // BR-15
 const MAX_LOGIN_FAILS = 5;
 const LOCK_MINUTES = 15;
 const TAX_RATE = 0.02;          // konaklama vergisi, fiyata dahil (BR-06)
+const LONG_STAY_NIGHTS = 7;      // uzun konaklama: en az 7 gece
+const LONG_STAY_RATE = 0.15;     // uzun konaklama indirimi: oda tutarının %15'i
 const SESSION_HOURS = 2;
 const SESSION_HOURS_REMEMBER = 24 * 30;
 
@@ -123,13 +125,19 @@ function applyCoupon(coupon, roomTotal, today) {
 
 function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
 
-/** Fiyat özeti — vergi fiyata dahildir (BR-06). */
-function priceSummary({ roomTotal, extrasTotal = 0, discount = 0 }) {
-  const gross = round2(roomTotal - discount + extrasTotal);
+/** Uzun konaklama indirimi — 7 gece ya da daha uzun konaklamada oda tutarının %15'i (ekstralar hariç). */
+function longStayDiscount(nights, roomTotal) {
+  return nights >= LONG_STAY_NIGHTS ? round2(roomTotal * LONG_STAY_RATE) : 0;
+}
+
+/** Fiyat özeti — vergi fiyata dahildir (BR-06). Kupon, uzun konaklama indiriminden sonra kalan oda tutarına uygulanır. */
+function priceSummary({ roomTotal, extrasTotal = 0, discount = 0, longStayDiscount = 0 }) {
+  const gross = round2(roomTotal - longStayDiscount - discount + extrasTotal);
   const tax = round2(gross - gross / (1 + TAX_RATE));
   return {
     roomTotal: round2(roomTotal),
     extrasTotal: round2(extrasTotal),
+    longStayDiscount: round2(longStayDiscount),
     discount: round2(discount),
     tax,                       // toplamın içindeki vergi payı
     total: gross,
@@ -190,6 +198,6 @@ module.exports = {
   MAX_NIGHTS, MAX_ADULTS, MAX_CHILDREN, HOLD_MINUTES, MAX_LOGIN_FAILS, LOCK_MINUTES,
   TAX_RATE, SESSION_HOURS, SESSION_HOURS_REMEMBER, RATE_POLICY,
   isDate, addDays, diffDays, nightsOf, validateSearch, evaluateStay, applyCoupon,
-  priceSummary, cancellationQuote, validatePassword, validateEmail, validatePhone,
+  priceSummary, longStayDiscount, LONG_STAY_NIGHTS, LONG_STAY_RATE, cancellationQuote, validatePassword, validateEmail, validatePhone,
   maskCard, luhn, round2,
 };
