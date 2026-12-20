@@ -75,6 +75,9 @@ button.link{background:none;color:var(--brand-2);padding:0;text-decoration:under
 .timer{font-variant-numeric:tabular-nums}
 .filters label{color:var(--ink);font-size:14px;display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .filters input[type=checkbox]{width:auto}
+input[type=checkbox],input[type=radio]{width:auto}
+/* Ek hizmetler: kutu ve adı aynı satırda; tam genişlik kutu hangi adın kutusu olduğunu belirsizleştiriyordu. */
+.extras label{color:var(--ink);font-size:14px;display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .spinner{padding:28px;text-align:center;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
