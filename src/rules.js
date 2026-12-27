@@ -127,7 +127,8 @@ function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
 
 /** Uzun konaklama indirimi — 7 gece ya da daha uzun konaklamada oda tutarının %15'i (ekstralar hariç). */
 function longStayDiscount(nights, roomTotal) {
-  return nights >= LONG_STAY_NIGHTS ? round2(roomTotal * LONG_STAY_RATE) : 0;
+  if (nights < LONG_STAY_NIGHTS) return 0;
+  return round2(roomTotal * LONG_STAY_RATE);
 }
 
 /** Fiyat özeti — vergi fiyata dahildir (BR-06). Kupon, uzun konaklama indiriminden sonra kalan oda tutarına uygulanır. */
