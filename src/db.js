@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 const EXTRAS = [
   { code: 'transfer', name: 'Havalimanı transferi', price: 850, stock: 10 },
-  { code: 'kahvalti', name: 'Kahvaltı paketi', price: 400, stock: 50 },
+  { code: 'kahvalti', name: 'Açık büfe kahvaltı', price: 400, stock: 50 },
   { code: 'erken-giris', name: 'Erken giriş', price: 300, stock: 5 },
   { code: 'gec-cikis', name: 'Geç çıkış (late check-out)', price: 300, stock: 5 },
   { code: 'upgrade', name: 'Oda yükseltme', price: 1200, stock: 0 }, // stoğu tükenmiş örnek
