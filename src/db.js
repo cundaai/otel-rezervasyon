@@ -171,6 +171,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 `;
 
+// Ekstralar: rezervasyona eklenen ücretli hizmetler (fiyat TL, stok adet).
 const EXTRAS = [
   { code: 'transfer', name: 'Havalimanı transferi', price: 850, stock: 10 },
   { code: 'kahvalti', name: 'Kahvaltı paketi', price: 400, stock: 50 },
